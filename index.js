@@ -1,5 +1,6 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { AIRPORTS, SECTIONS, extractAirport, findDuplicateKeys } from './src/classify.js'
 import { COLUMNS, toCsv, toRecord, websiteParts } from './src/csv.js'
@@ -7,11 +8,18 @@ import { readArchiveMember } from './src/ods-reader.js'
 import { coverageTable, sectionTable } from './src/report.js'
 import { cellAt, parseSheets } from './src/sheet-parser.js'
 
-const DEFAULT_ODS =
-  '/Users/akshaykher/Downloads/asur.com.mx Master Copy_For Translation_25-Aug-2026.ods'
+// Resolved from this file, not the process cwd, so the tool runs the same from a
+// fresh clone regardless of where it is invoked from. The workbook is committed
+// alongside the code because every number the tool reports is derived from it -
+// without it, nothing here is reproducible.
+const DEFAULT_ODS = join(
+  dirname(fileURLToPath(import.meta.url)),
+  'data',
+  'asur.com.mx Master Copy_For Translation_25-Aug-2026.ods',
+)
 
 const parseArgs = (argv) => {
-  const args = { write: false, ods: DEFAULT_ODS, out: resolve('out') }
+  const args = { write: false, ods: DEFAULT_ODS, out: join(dirname(fileURLToPath(import.meta.url)), 'out') }
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--write') args.write = true
     else if (argv[i] === '--ods') args.ods = argv[++i]
@@ -30,6 +38,13 @@ const main = () => {
   console.log(`  Source : ${args.ods}`)
   console.log(`  Mode   : ${args.write ? 'WRITE (CSV files will be created)' : 'DRY RUN (no files written)'}`)
   rule()
+
+  if (!existsSync(args.ods)) {
+    console.error(`\n  Source workbook not found:\n    ${args.ods}\n`)
+    console.error('  Pass a different one with --ods <path>.\n')
+    process.exitCode = 1
+    return
+  }
 
   const xml = readArchiveMember(args.ods, 'content.xml').toString('utf8')
   const sheets = parseSheets(xml)

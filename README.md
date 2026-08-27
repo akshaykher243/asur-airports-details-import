@@ -4,18 +4,35 @@ Extracts the per-airport directory (shopping, dining, lounge, other services, gr
 transport) from the client's translation workbook into one CSV per airport, and audits
 the extraction so nothing can be lost silently.
 
-Reads `asur.com.mx Master Copy_For Translation_25-Aug-2026.ods` directly. **Zero
-dependencies** - the `.ods` zip is read with Node's built-in `zlib`, and `content.xml`
-with a small ODF-aware scanner. Nothing to install.
+Reads `data/asur.com.mx Master Copy_For Translation_25-Aug-2026.ods`, which is
+committed here - every number this tool reports derives from it, so it travels with
+the code rather than living in someone's Downloads folder.
+
+**Zero dependencies** - the `.ods` zip is read with Node's built-in `zlib` and
+`content.xml` with a small ODF-aware scanner. There is no `npm install` step.
+
+## Requirements
+
+- Node 18+ (uses `node:zlib`, ESM). Verified on Node 22.
+- Python 3 for the optional cross-check verifier (stdlib only, nothing to install).
 
 ## Usage
 
+Clone and run - nothing else:
+
 ```bash
-node index.js                 # dry run - full statistics, writes nothing
-node index.js --write         # writes out/<code>-directory.csv per airport
-node index.js --ods <path>    # point at a newer workbook
-node test/safeguards.test.mjs # regression tests for the four silent-loss modes
+git clone git@github.com:akshaykher243/asur-airports-details-import.git
+cd asur-airports-details-import
+
+node index.js                        # dry run - full statistics, writes nothing
+node index.js --write                # writes out/<code>-directory.csv per airport
+node test/safeguards.test.mjs        # 7 regression tests, no output files needed
+python3 test/verify-csv-against-ods.py   # cross-checks out/ against the .ods
 ```
+
+Paths resolve from the script's own location, so it behaves the same whatever
+directory you run it from. `--ods <path>` points at a newer workbook and
+`--out <dir>` at a different output folder.
 
 ## Output
 

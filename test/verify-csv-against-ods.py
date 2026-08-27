@@ -13,8 +13,9 @@ from pathlib import Path
 
 NS = {'table': 'urn:oasis:names:tc:opendocument:xmlns:table:1.0',
       'text': 'urn:oasis:names:tc:opendocument:xmlns:text:1.0'}
-ODS = Path('/Users/akshaykher/Downloads/asur.com.mx Master Copy_For Translation_25-Aug-2026.ods')
-OUT = Path(__file__).resolve().parent.parent / 'out'
+ROOT = Path(__file__).resolve().parent.parent
+ODS = ROOT / 'data' / 'asur.com.mx Master Copy_For Translation_25-Aug-2026.ods'
+OUT = ROOT / 'out'
 AIRPORTS = ['CUN', 'CZM', 'HUX', 'MID', 'MTT', 'OAX', 'TAP', 'VER', 'VSA']
 SECTIONS = ['SHOPPING', 'DINING', 'LOUNGE', 'OTHER SERVICES', 'GROUND TRANSPORT']
 PREFIXES = ['Category', 'Location', 'Locations', 'Phone', 'Email',
@@ -96,6 +97,8 @@ def extract_source():
 
 
 def main():
+    if not ODS.exists():
+        sys.exit(f'source workbook not found: {ODS}')
     if not OUT.exists():
         sys.exit('out/ does not exist - run `node index.js --write` first')
     source = extract_source()
