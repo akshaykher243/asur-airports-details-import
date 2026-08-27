@@ -1,0 +1,16 @@
+# Generated output. Every CSV under out/ is derived from the source .ods by
+# `node index.js --write` and is reproducible, so it is not committed - the
+# workbook is the source of truth, not the extract.
+out/
+*.csv
+
+# Dependencies. This tool has none by design (the .ods is read with Node's
+# built-in zlib), so these should stay empty - if one appears, that is a signal
+# a dependency crept in.
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# macOS
+.DS_Store

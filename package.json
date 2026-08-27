@@ -1,0 +1,12 @@
+{
+  "name": "asur-airports-details",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Extracts per-airport directory data (shopping, dining, lounge, other services, ground transport) from the ASUR translation workbook into one CSV per airport, with a completeness audit.",
+  "type": "module",
+  "scripts": {
+    "dry-run": "node index.js",
+    "extract": "node index.js --write"
+  },
+  "engines": { "node": ">=18" }
+}
